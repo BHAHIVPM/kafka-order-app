@@ -1,6 +1,7 @@
 package com.kafka.practice.orderservice.controller;
 
 import com.kafka.practice.orderservice.dto.OrderDto;
+import com.kafka.practice.orderservice.dto.OrderEvent;
 import com.kafka.practice.orderservice.entity.Order;
 import com.kafka.practice.orderservice.service.OrderService;
 import jakarta.validation.Valid;
@@ -21,10 +22,10 @@ public class OrderController {
     private final OrderService orderService;
 
     // POST /api/orders — Create a new order
-    @PostMapping
-    public ResponseEntity<OrderDto.Response> createOrder(@Valid @RequestBody OrderDto.CreateRequest request) {
+    @PostMapping("/add")
+    public ResponseEntity<OrderEvent> createOrder(@Valid @RequestBody OrderEvent request) {
         log.info("REST request to create order: {}", request);
-        OrderDto.Response response = orderService.createOrder(request);
+        OrderEvent response = orderService.createOrder(request);
         return ResponseEntity.status(HttpStatus.CREATED).body(response);
     }
 

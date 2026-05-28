@@ -1,10 +1,13 @@
 package com.kafka.practice.orderservice.service;
 
 import com.kafka.practice.orderservice.dto.OrderDto;
+import com.kafka.practice.orderservice.dto.OrderEvent;
 import com.kafka.practice.orderservice.entity.Order;
 import com.kafka.practice.orderservice.repository.OrderRepository;
 import lombok.RequiredArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.kafka.core.KafkaTemplate;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -15,6 +18,8 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 @Slf4j
 public class OrderService {
+    @Autowired
+    private KafkaTemplate<String , OrderEvent> kafkaTemplate;
 
     private final OrderRepository orderRepository;
 
@@ -26,21 +31,13 @@ public class OrderService {
     // ============================================================
 
     @Transactional
-    public OrderDto.Response createOrder(OrderDto.CreateRequest request) {
+    public OrderEvent createOrder(OrderEvent request) {
         log.info("Creating order for customer: {}", request.getCustomerId());
 
-        Order order = Order.builder()
-                .customerId(request.getCustomerId())
-                .productId(request.getProductId())
-                .quantity(request.getQuantity())
-                .totalAmount(request.getTotalAmount())
-                .shippingAddress(request.getShippingAddress())
-                .notes(request.getNotes())
-                .status(Order.OrderStatus.PENDING)
-                .build();
 
-        Order savedOrder = orderRepository.save(order);
-        log.info("Order created with ID: {}", savedOrder.getId());
+        kafkaTemplate.send("bhahi", "orderCreate",request);
+//        OrderEvent savedOrder = orderRepository.save(request);
+//        log.info("Order created with ID: {}", savedOrder.getTotalAmount());
 
         // ============================================================
         // TODO: Publish event to Kafka when order is created
@@ -49,7 +46,7 @@ public class OrderService {
         // log.info("Published order-created event for order ID: {}", savedOrder.getId());
         // ============================================================
 
-        return toResponse(savedOrder);
+        return request;
     }
 
     @Transactional(readOnly = true)
